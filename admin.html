@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MakeHome Admin</title>
+<style>
+:root{--g:#15803d;--gd:#0b4a24;--gl:#ecf7ef}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--gl);color:#13261a}
+header{background:var(--gd);color:#fff;padding:14px 16px;font-weight:800;font-size:20px}
+main{max-width:800px;margin:auto;padding:14px;display:grid;gap:14px}
+section{background:#fff;border-radius:14px;padding:14px}
+h2{margin:0 0 10px;font-size:18px;color:var(--gd)}
+label{display:block;font-weight:600;font-size:14px;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #cfe0d4;border-radius:8px;font:inherit}
+button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{background:#b91c1c}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3eee6}
+.th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.th div{position:relative}.th img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.th b{position:absolute;top:-6px;right:-6px;background:#b91c1c;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;cursor:pointer}
+#msg{font-size:14px;color:var(--g);min-height:1.3em}
+</style></head><body>
+<header>MakeHome Admin</header>
+<main>
+<section><h2 id="ft">Add product</h2>
+ <label>Name</label><input id="n">
+ <label>Brand</label><input id="b">
+ <label>Category</label><select id="c"><option>Plumbing</option><option>Electrical</option><option>Hardware</option><option>Sanitaryware</option><option>Home Maintenance</option></select>
+ <label>Price</label><input id="pr" type="number" min="0">
+ <label>Description</label><textarea id="d" rows="3"></textarea>
+ <label>Photos (several allowed; they are shrunk automatically)</label><input id="f" type="file" accept="image/*" multiple>
+ <div class="th" id="th"></div>
+ <div class="row"><button id="save">Save product</button><button class="s" id="clr">Clear form</button></div>
+</section>
+<section><h2>Products (<span id="cnt">0</span>)</h2><div id="list"></div></section>
+<section><h2>Publish</h2>
+ <p style="margin:0 0 8px;font-size:14px">Changes are kept in this browser as a draft. To put them on the live site, download the file and upload it to Cloudflare with your other site files.</p>
+ <div class="row"><button id="dl">Download products.json</button><button class="s" id="rs">Discard draft</button></div>
+ <div id="msg" role="status"></div>
+</section>
+</main>
+<script>
+var P=[],cur=null,im=[];
+function $(i){return document.getElementById(i)}
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function msg(t){$("msg").textContent=t}
+function keep(){try{localStorage.setItem("mhdraft",JSON.stringify(P))}catch(x){msg("Draft too large for browser storage. Download now.")}}
+function load(d){P=d;render()}
+function init(){var s=null;try{s=localStorage.getItem("mhdraft")}catch(x){}
+ if(s){load(JSON.parse(s));msg("Loaded your saved draft.")}else fetch("products.json").then(function(r){return r.json()}).then(load).catch(function(){load([])})}
+function render(){$("cnt").textContent=P.length;
+ $("list").innerHTML=P.map(function(p,i){return '<div class="it"><span>'+e(p.name)+' <small>· '+e(p.brand)+' · '+e(p.category)+'</small></span><span><button class="s" data-e="'+i+'">Edit</button> <button class="d" data-x="'+i+'">Delete</button></span></div>'}).join("")||"No products yet."}
+function thumbs(){$("th").innerHTML=im.map(function(s,i){return '<div><img src="'+e(s)+'" alt=""><b data-r="'+i+'">×</b></div>'}).join("")}
+function clr(){cur=null;im=[];["n","b","pr","d"].forEach(function(i){$(i).value=""});$("f").value="";$("ft").textContent="Add product";thumbs()}
+$("f").onchange=function(){Array.prototype.forEach.call(this.files,function(f){var u=URL.createObjectURL(f),g=new Image();g.onload=function(){var k=Math.min(1,800/Math.max(g.width,g.height)),c=document.createElement("canvas");c.width=Math.round(g.width*k);c.height=Math.round(g.height*k);c.getContext("2d").drawImage(g,0,0,c.width,c.height);im.push(c.toDataURL("image/jpeg",.7));URL.revokeObjectURL(u);thumbs()};g.src=u});this.value=""};
+$("save").onclick=function(){var n=$("n").value.trim();if(!n){msg("Enter a product name.");return}
+ var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:Number($("pr").value)||0,description:$("d").value.trim(),images:im.slice()};
+ if(cur!==null)P[cur]=p;else P.push(p);keep();render();clr();msg("Saved. Remember to download products.json to publish.")};
+$("clr").onclick=clr;
+document.addEventListener("click",function(t){var d=t.target.dataset;
+ if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;im=(p.images||[]).slice();$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
+ if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr()}
+ if(d.r!==undefined){im.splice(+d.r,1);thumbs()}});
+$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:"application/json"}));a.download="products.json";a.click();msg("Downloaded. Upload it to your site to publish.")};
+$("rs").onclick=function(){if(confirm("Discard your draft and reload the live products?")){try{localStorage.removeItem("mhdraft")}catch(x){}location.reload()}};
+init();
+</script></body></html>

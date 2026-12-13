@@ -1,0 +1,12 @@
+[
+{"id":"p1","name":"CPVC Pipe 1 inch (3 m)","brand":"Aquaflow","category":"Plumbing","price":420,"description":"Hot and cold water CPVC pipe, 3 metre length.","images":[]},
+{"id":"p2","name":"Brass Ball Valve 1/2 inch","brand":"Aquaflow","category":"Plumbing","price":280,"description":"Heavy brass body with a smooth quarter-turn handle.","images":[]},
+{"id":"p3","name":"Modular Switch 6A","brand":"VoltEdge","category":"Electrical","price":65,"description":"Fire-retardant, white finish, fits standard boards.","images":[]},
+{"id":"p4","name":"LED Bulb 9W (Pack of 4)","brand":"VoltEdge","category":"Electrical","price":380,"description":"Cool daylight, 2-year warranty.","images":[]},
+{"id":"p5","name":"Cordless Drill Kit","brand":"IronPro","category":"Hardware","price":2499,"description":"12V drill with 2 batteries and 20 bits.","images":[]},
+{"id":"p6","name":"Stainless Steel Screw Set (200 pc)","brand":"IronPro","category":"Hardware","price":349,"description":"Assorted sizes in a carry case.","images":[]},
+{"id":"p7","name":"Wall-Hung Wash Basin","brand":"PureBath","category":"Sanitaryware","price":3150,"description":"Glossy white ceramic, with tap hole.","images":[]},
+{"id":"p8","name":"Dual Flush Cistern","brand":"PureBath","category":"Sanitaryware","price":2890,"description":"Water-saving 3/6 litre flush.","images":[]},
+{"id":"p9","name":"Waterproof Sealant 280 ml","brand":"FixIt","category":"Home Maintenance","price":240,"description":"Seals leaks and gaps on walls, tiles and roofs.","images":[]},
+{"id":"p10","name":"Wall Putty 5 kg","brand":"FixIt","category":"Home Maintenance","price":450,"description":"Smooth finish before painting. Interior and exterior.","images":[]}
+]
