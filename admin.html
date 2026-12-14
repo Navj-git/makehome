@@ -35,7 +35,14 @@ button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{bac
 <section><h2>Products (<span id="cnt">0</span>)</h2><div id="list"></div></section>
 <section><h2>Publish</h2>
  <p style="margin:0 0 8px;font-size:14px">Changes are kept in this browser as a draft. To put them on the live site, download the file and upload it to Cloudflare with your other site files.</p>
- <div class="row"><button id="dl">Download products.json</button><button class="s" id="rs">Discard draft</button></div>
+ <div class="row"><button id="dl"><p style="margin:0 0 8px;font-size:14px">
+  Publish your latest product catalogue.
+  Your changes will be sent to the website when publishing is connected.
+</p>
+<div class="row">
+  <button id="publish">Publish</button>
+  <button class="s" id="rs">Discard draft</button>
+</div></button><button class="s" id="rs">Discard draft</button></div>
  <div id="msg" role="status"></div>
 </section>
 </main>
@@ -61,7 +68,9 @@ document.addEventListener("click",function(t){var d=t.target.dataset;
  if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;im=(p.images||[]).slice();$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
  if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr()}
  if(d.r!==undefined){im.splice(+d.r,1);thumbs()}});
-$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:"application/json"}));a.download="products.json";a.click();msg("Downloaded. Upload it to your site to publish.")};
+$("publish").onclick = function () {
+  msg("Direct publishing is not connected yet. Your catalogue is still saved as a local draft.");
+};=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:"application/json"}));a.download="products.json";a.click();msg("Downloaded. Upload it to your site to publish.")};
 $("rs").onclick=function(){if(confirm("Discard your draft and reload the live products?")){try{localStorage.removeItem("mhdraft")}catch(x){}location.reload()}};
 init();
 </script></body></html>
