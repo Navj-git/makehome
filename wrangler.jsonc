@@ -1,5 +1,17 @@
 {
   "name": "makehome",
+  "main": "worker.js",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./" }
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "makehome-db",
+      "database_id": "14160868-193a-41d9-a078-509088d15e18",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
