@@ -28,21 +28,14 @@ button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{bac
  <label>Category</label><select id="c"><option>Plumbing</option><option>Electrical</option><option>Hardware</option><option>Sanitaryware</option><option>Home Maintenance</option></select>
  <label>Price</label><input id="pr" type="number" min="0">
  <label>Description</label><textarea id="d" rows="3"></textarea>
- <label>Photos (several allowed; they are shrunk automatically)</label><input id="f" type="file" accept="image/*" multiple>
+ <label>Photos (up to 5; compressed automatically)</label><input id="f" type="file" accept="image/*" multiple>
  <div class="th" id="th"></div>
  <div class="row"><button id="save">Save product</button><button class="s" id="clr">Clear form</button></div>
 </section>
 <section><h2>Products (<span id="cnt">0</span>)</h2><div id="list"></div></section>
 <section><h2>Publish</h2>
- <p style="margin:0 0 8px;font-size:14px">Changes are kept in this browser as a draft. To put them on the live site, download the file and upload it to Cloudflare with your other site files.</p>
- <div class="row"><button id="dl"><p style="margin:0 0 8px;font-size:14px">
-  Publish your latest product catalogue.
-  Your changes will be sent to the website when publishing is connected.
-</p>
-<div class="row">
-  <button id="publish">Publish</button>
-  <button class="s" id="rs">Discard draft</button>
-</div></button><button class="s" id="rs">Discard draft</button></div>
+ <p style="margin:0 0 8px;font-size:14px">Publish sends your saved catalogue to the live MakeHome database. Your admin password is requested when you publish and is not saved in the browser.</p>
+ <div class="row"><button id="publish">Publish catalogue</button><button class="s" id="rs">Discard local draft</button></div>
  <div id="msg" role="status"></div>
 </section>
 </main>
@@ -51,26 +44,52 @@ var P=[],cur=null,im=[];
 function $(i){return document.getElementById(i)}
 function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("msg").textContent=t}
-function keep(){try{localStorage.setItem("mhdraft",JSON.stringify(P))}catch(x){msg("Draft too large for browser storage. Download now.")}}
-function load(d){P=d;render()}
-function init(){var s=null;try{s=localStorage.getItem("mhdraft")}catch(x){}
- if(s){load(JSON.parse(s));msg("Loaded your saved draft.")}else fetch("products.json").then(function(r){return r.json()}).then(load).catch(function(){load([])})}
+function keep(){try{localStorage.setItem("mhdraft",JSON.stringify(P))}catch(x){msg("Draft too large for browser storage. Publish soon.")}}
+function load(d){P=Array.isArray(d)?d:[];render()}
+function init(){
+ var s=null;try{s=localStorage.getItem("mhdraft")}catch(x){}
+ if(s){try{load(JSON.parse(s));msg("Loaded your saved draft.")}catch(x){load([])}}
+ else fetch("/api/products").then(function(r){if(!r.ok)throw new Error();return r.json()})
+ .catch(function(){return fetch("products.json").then(function(r){return r.json()})})
+ .then(load).catch(function(){load([]);msg("Could not load catalogue.")});
+}
 function render(){$("cnt").textContent=P.length;
  $("list").innerHTML=P.map(function(p,i){return '<div class="it"><span>'+e(p.name)+' <small>· '+e(p.brand)+' · '+e(p.category)+'</small></span><span><button class="s" data-e="'+i+'">Edit</button> <button class="d" data-x="'+i+'">Delete</button></span></div>'}).join("")||"No products yet."}
 function thumbs(){$("th").innerHTML=im.map(function(s,i){return '<div><img src="'+e(s)+'" alt=""><b data-r="'+i+'">×</b></div>'}).join("")}
 function clr(){cur=null;im=[];["n","b","pr","d"].forEach(function(i){$(i).value=""});$("f").value="";$("ft").textContent="Add product";thumbs()}
-$("f").onchange=function(){Array.prototype.forEach.call(this.files,function(f){var u=URL.createObjectURL(f),g=new Image();g.onload=function(){var k=Math.min(1,800/Math.max(g.width,g.height)),c=document.createElement("canvas");c.width=Math.round(g.width*k);c.height=Math.round(g.height*k);c.getContext("2d").drawImage(g,0,0,c.width,c.height);im.push(c.toDataURL("image/jpeg",.7));URL.revokeObjectURL(u);thumbs()};g.src=u});this.value=""};
+$("f").onchange=function(){
+ var files=Array.prototype.slice.call(this.files||[]);
+ if(im.length+files.length>5){msg("Maximum 5 photos per product.");this.value="";return}
+ files.forEach(function(f){var u=URL.createObjectURL(f),g=new Image();g.onload=function(){
+  var k=Math.min(1,800/Math.max(g.width,g.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(g.width*k));c.height=Math.max(1,Math.round(g.height*k));
+  c.getContext("2d").drawImage(g,0,0,c.width,c.height);im.push(c.toDataURL("image/jpeg",.65));URL.revokeObjectURL(u);thumbs()
+ };g.onerror=function(){URL.revokeObjectURL(u);msg("One photo could not be read.")};g.src=u
+ });this.value=""
+};
 $("save").onclick=function(){var n=$("n").value.trim();if(!n){msg("Enter a product name.");return}
  var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:Number($("pr").value)||0,description:$("d").value.trim(),images:im.slice()};
- if(cur!==null)P[cur]=p;else P.push(p);keep();render();clr();msg("Saved. Remember to download products.json to publish.")};
+ if(cur!==null)P[cur]=p;else P.push(p);keep();render();clr();msg("Saved locally. Tap Publish catalogue to make it live.")};
 $("clr").onclick=clr;
 document.addEventListener("click",function(t){var d=t.target.dataset;
- if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;im=(p.images||[]).slice();$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
- if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr()}
- if(d.r!==undefined){im.splice(+d.r,1);thumbs()}});
-$("publish").onclick = function () {
-  msg("Direct publishing is not connected yet. Your catalogue is still saved as a local draft.");
-};=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:"application/json"}));a.download="products.json";a.click();msg("Downloaded. Upload it to your site to publish.")};
-$("rs").onclick=function(){if(confirm("Discard your draft and reload the live products?")){try{localStorage.removeItem("mhdraft")}catch(x){}location.reload()}};
+ if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;im=(p.images||[]).slice(0,5);$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
+ if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr();msg("Deleted from draft. Publish to update the live catalogue.")}
+ if(d.r!==undefined){im.splice(+d.r,1);thumbs()}
+});
+$("publish").onclick=async function(){
+ if(!confirm("Publish "+P.length+" products to the live website?"))return;
+ var token=prompt("Enter your MakeHome admin publish password:");
+ if(!token)return;
+ $("publish").disabled=true;msg("Publishing catalogue…");
+ try{
+  var r=await fetch("/api/publish",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(P)});
+  var data=await r.json();
+  if(!r.ok)throw new Error(data.error||"Publish failed.");
+  try{localStorage.removeItem("mhdraft")}catch(x){}
+  msg("Published successfully. "+data.count+" products are now live.");
+ }catch(err){msg(err.message||"Could not publish. Your local draft is still saved.");}
+ finally{$("publish").disabled=false}
+};
+$("rs").onclick=function(){if(confirm("Discard your local draft and reload the live catalogue?")){try{localStorage.removeItem("mhdraft")}catch(x){}location.reload()}};
 init();
 </script></body></html>
