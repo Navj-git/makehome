@@ -27,7 +27,8 @@ export default {
       try {
         const products = await readProducts(env.DB);
         if (products.length) return json(products);
-        const fallbackUrl = new URL("/products.json", request.url);\n        return env.ASSETS.fetch(new Request(fallbackUrl, request));
+        const fallbackUrl = new URL("/products.json", request.url);
+        return env.ASSETS.fetch(new Request(fallbackUrl, request));
       } catch (err) {
         return json({ error: "Catalogue temporarily unavailable." }, 500);
       }
