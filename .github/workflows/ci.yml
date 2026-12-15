@@ -1,0 +1,36 @@
+name: MakeHome CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feature/admin-catalog
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehome-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate website and catalogue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check config.js
+          node --check worker.js
+      - name: Run MakeHome smoke tests
+        run: node scripts/smoke-test.mjs

@@ -32,5 +32,5 @@ function route(){
 }
 $("q").oninput=function(){if(location.hash.indexOf("#/p/")===0||location.hash.indexOf("#/s/")===0)location.hash="#/";route()};
 window.onhashchange=route;
-fetch("products.json").then(function(r){return r.json()}).then(function(d){P=d;route()}).catch(function(){$("app").textContent="Could not load products."});
+fetch("/api/products").then(function(r){if(!r.ok)throw new Error("api");return r.json()}).catch(function(){return fetch("products.json").then(function(r){return r.json()})}).then(function(d){P=d;route()}).catch(function(){$("app").textContent="Could not load products."});
 }
