@@ -38,6 +38,13 @@ button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{bac
  <div class="row"><button id="publish">Publish catalogue</button><button class="s" id="rs">Discard local draft</button></div>
  <div id="msg" role="status"></div>
 </section>
+<section><h2>Resources &amp; storage</h2>
+ <p style="margin:0 0 8px;font-size:14px">Catalogue size and record counts are estimates, not Cloudflare's physical database usage or remaining quota.</p>
+ <div class="row"><button id="usage">Refresh usage</button><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener" style="align-self:center;color:#15803d;font-weight:600">Cloudflare dashboard ↗</a></div>
+ <div id="usageMsg" role="status" style="font-size:14px;margin-top:8px"></div>
+ <div id="usageData" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px"></div>
+ <p style="font-size:12px;color:#53665a;margin-bottom:0">For exact D1 storage remaining, read/write usage, and Worker request/CPU limits, open Cloudflare Dashboard → Workers &amp; Pages → D1 → makehome-db → Usage.</p>
+</section>
 </main>
 <script>
 var P=[],cur=null,im=[];
@@ -89,6 +96,21 @@ $("publish").onclick=async function(){
   msg("Published successfully. "+data.count+" products are now live.");
  }catch(err){msg(err.message||"Could not publish. Your local draft is still saved.");}
  finally{$("publish").disabled=false}
+};
+$("usage").onclick=async function(){
+ var token=prompt("Enter your MakeHome admin password to view resource usage:");
+ if(!token)return;
+ this.disabled=true;$("usageMsg").textContent="Checking database…";
+ try{
+  var r=await fetch("/api/admin/usage",{headers:{authorization:"Bearer "+token}});
+  var data=await r.json();
+  if(!r.ok)throw new Error(data.error||"Could not load usage.");
+  function size(n){n=Number(n)||0;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+  var cards=[["Products",data.productCount],["Product images",data.imageCount],["Text data (estimate)",size(data.estimatedProductBytes)],["Image data (estimate)",size(data.estimatedImageBytes)],["Total catalogue data",size(data.estimatedDataBytes)]];
+  $("usageData").innerHTML=cards.map(function(x){return '<div style="background:#ecf7ef;border-radius:9px;padding:10px"><div style="font-size:12px;color:#53665a">'+e(x[0])+'</div><strong style="font-size:18px">'+e(x[1])+'</strong></div>'}).join("");
+  $("usageMsg").textContent="Updated: "+new Date(data.checkedAt).toLocaleString();
+ }catch(err){$("usageMsg").textContent=err.message||"Usage check failed."}
+ finally{this.disabled=false}
 };
 $("rs").onclick=function(){if(confirm("Discard your local draft and reload the live catalogue?")){try{localStorage.removeItem("mhdraft")}catch(x){}location.reload()}};
 init();

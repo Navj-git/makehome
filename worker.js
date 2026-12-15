@@ -33,6 +33,33 @@ export default {
         return json({ error: "Catalogue temporarily unavailable." }, 500);
       }
     }
+    if (url.pathname === "/api/admin/usage" && request.method === "GET") {
+      if (!env.ADMIN_TOKEN) return json({ error: "Admin access is not configured." }, 503);
+      const auth = request.headers.get("authorization") || "";
+      if (auth !== "Bearer " + env.ADMIN_TOKEN) return json({ error: "Incorrect admin password." }, 401);
+      try {
+        const result = await env.DB.prepare(`
+          SELECT
+            (SELECT COUNT(*) FROM products) AS product_count,
+            (SELECT COUNT(*) FROM product_images) AS image_count,
+            (SELECT COALESCE(SUM(length(CAST(name AS BLOB)) + length(CAST(brand AS BLOB)) + length(CAST(category AS BLOB)) + length(CAST(description AS BLOB))), 0) FROM products) AS product_bytes,
+            (SELECT COALESCE(SUM(length(CAST(data_url AS BLOB))), 0) FROM product_images) AS image_bytes
+        `).first();
+        const productBytes = Number(result.product_bytes || 0);
+        const imageBytes = Number(result.image_bytes || 0);
+        return json({
+          productCount: Number(result.product_count || 0),
+          imageCount: Number(result.image_count || 0),
+          estimatedDataBytes: productBytes + imageBytes,
+          estimatedProductBytes: productBytes,
+          estimatedImageBytes: imageBytes,
+          checkedAt: new Date().toISOString(),
+          note: "Estimated catalogue payload size, not physical D1 file size or remaining account quota."
+        });
+      } catch (err) {
+        return json({ error: "Could not read database usage. Confirm the D1 tables are installed." }, 500);
+      }
+    }
     if (url.pathname === "/api/publish" && request.method === "POST") {
       if (!env.ADMIN_TOKEN) return json({ error: "Publishing is not configured yet." }, 503);
       const auth = request.headers.get("authorization") || "";
