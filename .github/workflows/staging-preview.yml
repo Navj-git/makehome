@@ -1,6 +1,9 @@
 name: MakeHome staging preview deploy
 
 on:
+  push:
+    branches:
+      - staging-preview
   workflow_dispatch:
 
 permissions:
