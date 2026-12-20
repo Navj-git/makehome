@@ -32,3 +32,8 @@ main{max-width:1000px;margin:auto;padding:14px}
 .doc{max-width:640px}.doc h1{color:var(--gd)}.doc li{margin:6px 0}
 footer{text-align:center;color:var(--mu);font-size:14px;padding:24px}
 :focus-visible{outline:3px solid #86efac;outline-offset:2px}
+
+.specs{margin:14px 0;border:1px solid #e4ebe6;border-radius:12px;padding:12px}
+.specs h2{font-size:16px;margin:0 0 6px;color:var(--gd)}
+.specs div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf1ee;font-size:14px}
+.specs div:last-child{border:0}.specs span{color:var(--mu)}.specs b{text-align:right}
