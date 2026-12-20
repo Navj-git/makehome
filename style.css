@@ -8,7 +8,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
 .logo{display:inline-flex;align-items:center;text-decoration:none;font-size:25px;font-weight:850;letter-spacing:-1.2px;color:var(--deep)}
 .logo b{color:#4b9a65}
-.location{border:1px solid var(--line);background:var(--paper);color:var(--deep);border-radius:999px;padding:8px 13px;font:600 13px inherit;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.location{border:1px solid var(--line);background:var(--paper);color:var(--deep);border-radius:999px;padding:8px 13px;font:600 13px system-ui,sans-serif;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .search{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:0 12px;height:44px;color:var(--muted)}
 .search span{font-size:24px;line-height:1}
 #q{width:100%;border:0;outline:0;background:transparent;font:inherit;color:var(--ink);min-width:0}
