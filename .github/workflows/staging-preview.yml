@@ -26,7 +26,7 @@ jobs:
           node --check app.js
           node --check config.js
           node --check worker.js
-          node scripts/smoke-test.mjs
+          node scripts/smoke-test.mjs --staging
       - name: Deploy isolated staging Worker
         run: npx --yes wrangler@4.135.0 deploy
         env:
