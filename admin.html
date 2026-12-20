@@ -74,11 +74,11 @@ $("f").onchange=function(){
  });this.value=""
 };
 $("save").onclick=function(){var n=$("n").value.trim();if(!n){msg("Enter a product name.");return}
- var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:Number($("pr").value)||0,description:$("d").value.trim(),images:im.slice()};
+ var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:Number($("pr").value)||0,description:$("d").value.trim(),product_type:$("type").value.trim(),warranty:$("warranty").value.trim(),delivery_available:$("delivery").checked,specs:parseSpecs($("specs").value),images:im.slice()};
  if(cur!==null)P[cur]=p;else P.push(p);keep();render();clr();msg("Saved locally. Tap Publish catalogue to make it live.")};
 $("clr").onclick=clr;
 document.addEventListener("click",function(t){var d=t.target.dataset;
- if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;im=(p.images||[]).slice(0,5);$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
+ if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;$("type").value=p.product_type||"";$("warranty").value=p.warranty||"";$("delivery").checked=p.delivery_available!==false;$("specs").value=specsText(p.specs);im=(p.images||[]).slice(0,5);$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
  if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr();msg("Deleted from draft. Publish to update the live catalogue.")}
  if(d.r!==undefined){im.splice(+d.r,1);thumbs()}
 });
