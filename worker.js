@@ -24,6 +24,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/products" && request.method === "GET") {
+      if (!env.DB) {
+        const fallbackUrl = new URL("/products.json", request.url);
+        return env.ASSETS.fetch(new Request(fallbackUrl, request));
+      }
       try {
         const products = await readProducts(env.DB);
         if (products.length) return json(products);
