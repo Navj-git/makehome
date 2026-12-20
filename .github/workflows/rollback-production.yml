@@ -1,0 +1,45 @@
+name: MakeHome rollback to previous release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: Exact backup tag, for example production-12-a1b2c3d
+        required: true
+        type: string
+      confirm_rollback:
+        description: Type ROLLBACK to authorize restoring this release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehome-production
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    if: inputs.confirm_rollback == 'ROLLBACK' && startsWith(inputs.target_tag, 'production-')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out the selected backup
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_tag }}
+          fetch-depth: 1
+
+      - name: Validate restored version
+        run: |
+          node --check app.js
+          node --check config.js
+          node --check worker.js
+          node scripts/smoke-test.mjs
+
+      - name: Restore selected version to Cloudflare
+        run: npx --yes wrangler@4.135.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
