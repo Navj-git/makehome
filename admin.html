@@ -28,6 +28,10 @@ button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{bac
  <label>Category</label><select id="c"><option>Plumbing</option><option>Electrical</option><option>Hardware</option><option>Sanitaryware</option><option>Home Maintenance</option></select>
  <label>Price</label><input id="pr" type="number" min="0">
  <label>Description</label><textarea id="d" rows="3"></textarea>
+ <label>Product type (e.g. self-priming pump, tile adhesive)</label><input id="type" maxlength="120">
+ <label>Warranty (e.g. 1 year, 6 months, No warranty)</label><input id="warranty" maxlength="80">
+ <label>Delivery</label><label style="font-weight:400"><input id="delivery" type="checkbox" checked style="width:auto"> Available for Mumbai delivery</label>
+ <label>Product specifications (one per line: Attribute: Value)</label><textarea id="specs" rows="4" placeholder="Motor power: 0.5 HP&#10;Voltage: 220 V"></textarea>
  <label>Photos (up to 5; compressed automatically)</label><input id="f" type="file" accept="image/*" multiple>
  <div class="th" id="th"></div>
  <div class="row"><button id="save">Save product</button><button class="s" id="clr">Clear form</button></div>
@@ -53,10 +57,12 @@ function init(){
  .catch(function(){return fetch("products.json").then(function(r){return r.json()})})
  .then(load).catch(function(){load([]);msg("Could not load catalogue.")});
 }
+function parseSpecs(v){var o={};v.split(/\\r?\\n/).forEach(function(line){var i=line.indexOf(":");if(i>0){var k=line.slice(0,i).trim(),val=line.slice(i+1).trim();if(k&&val)o[k]=val}});return o}
+function specsText(o){return Object.keys(o||{}).map(function(k){return k+": "+o[k]}).join("\\n")}
 function render(){$("cnt").textContent=P.length;
  $("list").innerHTML=P.map(function(p,i){return '<div class="it"><span>'+e(p.name)+' <small>· '+e(p.brand)+' · '+e(p.category)+'</small></span><span><button class="s" data-e="'+i+'">Edit</button> <button class="d" data-x="'+i+'">Delete</button></span></div>'}).join("")||"No products yet."}
 function thumbs(){$("th").innerHTML=im.map(function(s,i){return '<div><img src="'+e(s)+'" alt=""><b data-r="'+i+'">×</b></div>'}).join("")}
-function clr(){cur=null;im=[];["n","b","pr","d"].forEach(function(i){$(i).value=""});$("f").value="";$("ft").textContent="Add product";thumbs()}
+function clr(){cur=null;im=[];["n","b","pr","d","type","warranty","specs"].forEach(function(i){$(i).value=""});$("delivery").checked=true;$("f").value="";$("ft").textContent="Add product";thumbs()}
 $("f").onchange=function(){
  var files=Array.prototype.slice.call(this.files||[]);
  if(im.length+files.length>5){msg("Maximum 5 photos per product.");this.value="";return}
