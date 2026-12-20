@@ -34,7 +34,13 @@ assert(worker.includes('url.pathname === "/api/publish"'), "Worker publish API r
 assert(worker.includes("env.ADMIN_TOKEN"), "Publish endpoint must remain protected by ADMIN_TOKEN");
 const wrangler = JSON.parse(read("wrangler.jsonc").replace(/\/\*[\s\S]*?\*\//g, ""));
 assert(wrangler.main === "worker.js", "Unexpected Worker entry point");
-assert(Array.isArray(wrangler.d1_databases) && wrangler.d1_databases.some(x => x.binding === "DB"), "D1 DB binding missing");
+const staging = process.argv.includes("--staging");
+if (staging) {
+  assert(!Array.isArray(wrangler.d1_databases) || !wrangler.d1_databases.some(x => x.binding === "DB"), "Staging must not bind the production D1 database");
+  assert(worker.includes("if (!env.DB)"), "Staging must use the static catalogue when D1 is unavailable");
+} else {
+  assert(Array.isArray(wrangler.d1_databases) && wrangler.d1_databases.some(x => x.binding === "DB"), "D1 DB binding missing");
+}
 
 console.log("MakeHome smoke tests passed.");
 console.log("Validated " + products.length + " fallback products, storefront/admin pages, Worker routes, and D1 configuration.");
