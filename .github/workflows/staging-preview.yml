@@ -1,0 +1,31 @@
+name: MakeHome staging preview deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehome-staging-preview
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript and catalogue
+        run: |
+          node --check app.js
+          node --check config.js
+          node --check worker.js
+          node scripts/smoke-test.mjs
+      - name: Deploy isolated staging Worker
+        run: npx --yes wrangler@4.135.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
