@@ -1,36 +1,43 @@
-/* SHARED PARTS (header, footer, location, WhatsApp) + SHOP LOGIC */
-var loc="";try{loc=localStorage.getItem("loc")||""}catch(x){}
-function $(i){return document.getElementById(i)}
-function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var page=document.body.getAttribute("data-page");
-function link(h,t,k){return '<a href="'+h+'"'+(page===k?' class="on"':'')+'>'+t+'</a>'}
-$("hdr").innerHTML='<header><div class="top"><a class="logo" href="index.html">'+e(CFG.logo1)+'<b>'+e(CFG.logo2)+'</b></a><button id="loc" aria-label="Set delivery location"></button></div><input id="q" type="search" placeholder="Search products or brands" aria-label="Search"><nav>'+link("index.html","Shop","shop")+link("about.html","About","about")+link("contact.html","Contact","contact")+'</nav></header>';
-$("ftr").innerHTML='<footer>'+e(CFG.logo1+CFG.logo2)+' · Orders and enquiries on WhatsApp</footer>';
-function setLoc(){$("loc").textContent=loc?"Deliver to: "+loc:"Set delivery location"}
-$("loc").onclick=function(){var v=prompt("Enter your delivery area or pincode",loc);if(v!==null){loc=v.trim();try{localStorage.setItem("loc",loc)}catch(x){}setLoc();if(page==="shop")route()}};
-setLoc();
-document.querySelectorAll("[data-wa]").forEach(function(a){a.href="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent("Hi "+CFG.logo1+CFG.logo2+", I have a question.");a.target="_blank";a.rel="noopener"});
-document.querySelectorAll("[data-cfg]").forEach(function(n){n.textContent=CFG[n.getAttribute("data-cfg")]});
-if(page!=="shop"){$("q").onkeydown=function(ev){if(ev.key==="Enter"&&this.value.trim())location.href="index.html#/s/"+encodeURIComponent(this.value.trim())}}
-else{
-var P=[];
-function ph(c,i){return "data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='"+["#15803d","#0b4a24","#22a455"][(CATS.indexOf(c)+i)%3]+"'/><text x='200' y='210' font-size='32' fill='#fff' text-anchor='middle' font-family='sans-serif'>"+c+"</text></svg>")}
-function imgs(p){return p.images&&p.images.length?p.images:[ph(p.category,0),ph(p.category,1)]}
-function wa(p){return "https://wa.me/"+CFG.wa+"?text="+encodeURIComponent("Hi "+CFG.logo1+CFG.logo2+", I’m interested in "+p.name+" ("+p.brand+") – "+CFG.cur+p.price+(loc?". Deliver to: "+loc:""))}
-function card(p){return '<div class="card"><a class="l" href="#/p/'+e(p.id)+'"><img loading="lazy" src="'+e(imgs(p)[0])+'" alt="'+e(p.name)+'"><div class="ci"><div class="br">'+e(p.brand)+'</div><div class="nm">'+e(p.name)+'</div><div class="pr">'+CFG.cur+e(p.price)+'</div></div></a><a class="ws" href="'+wa(p)+'" target="_blank" rel="noopener">WhatsApp enquiry</a></div>'}
-function route(){
- var h=location.hash.slice(1).split("/"),a=$("app"),q=$("q").value.trim().toLowerCase();
- if(h[1]==="s"){q=decodeURIComponent(h[2]||"");$("q").value=q;q=q.toLowerCase()}
- if(h[1]==="p"){var p=P.filter(function(x){return x.id===decodeURIComponent(h[2])})[0];
-  if(p){var im=imgs(p);a.innerHTML='<a class="back" href="#/">← All products</a><div class="pg"><div><div class="sl" id="sl">'+im.map(function(s){return '<img src="'+e(s)+'" alt="'+e(p.name)+'">'}).join("")+'</div><div class="dots" id="dots">'+im.map(function(s,i){return '<i'+(i?'':' class="on"')+'></i>'}).join("")+'</div></div><div><div class="br">'+e(p.brand)+' · '+e(p.category)+'</div><h1 style="margin:4px 0">'+e(p.name)+'</h1><div class="pr" style="font-size:26px">'+CFG.cur+e(p.price)+'</div><p>'+e(p.description)+'</p><p class="br">Delivery: '+e(loc||"set your location at the top")+'</p><a class="wa" href="'+wa(p)+'" target="_blank" rel="noopener">Enquire on WhatsApp</a></div></div>';
-   var sl=$("sl");sl.onscroll=function(){var n=Math.round(sl.scrollLeft/sl.clientWidth),d=$("dots").children;for(var i=0;i<d.length;i++)d[i].className=i===n?"on":""};window.scrollTo(0,0);return}}
- var cat=h[1]==="c"?decodeURIComponent(h[2]):"";
- var list=P.filter(function(x){return(!cat||x.category===cat)&&(!q||(x.name+" "+x.brand+" "+x.category).toLowerCase().indexOf(q)>-1)});
- a.innerHTML=(q||cat?'':'<div class="hero"><h1>Everything for your home, delivered.</h1><p>'+(loc?"Delivering to "+e(loc):"Tap the location button to set where we deliver.")+'</p></div>')+
-  '<div class="cats"><a class="cat'+(cat?'':' on')+'" href="#/">All</a>'+CATS.map(function(c){return '<a class="cat'+(c===cat?' on':'')+'" href="#/c/'+encodeURIComponent(c)+'">'+c+'</a>'}).join("")+'</div>'+
-  (list.length?'<div class="grid">'+list.map(card).join("")+'</div>':'<p>No products found.</p>');
+const money=n=>CONFIG.currency+Number(n||0).toLocaleString("en-IN");
+const wa=t=>"https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t);
+const $=id=>document.getElementById(id);
+let cat="All",q="",products=[];
+const CATS=["Plumbing","Electrical","Hardware","Sanitaryware","Home Maintenance"];
+const PROBLEMS=[["💧","Leaking tap","Plumbing"],["💡","Switch or socket","Electrical"],["🚽","Toilet or bathroom","Sanitaryware"],["🚪","Door or fitting repair","Hardware"],["🧰","Everyday home repair","Home Maintenance"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function imageList(p){return Array.isArray(p.images)&&p.images.length?p.images:[]}
+function placeholder(p){const icons={Plumbing:"🚰",Electrical:"💡",Hardware:"🔧",Sanitaryware:"🚽","Home Maintenance":"🧰"};return '<div class="ph">'+(icons[p.category]||"⌂")+'</div>'}
+function productCard(p){const imgs=imageList(p);return '<button class="card" data-id="'+esc(p.id)+'">'+(imgs.length?'<div class="ph"><img loading="lazy" src="'+esc(imgs[0])+'" alt="'+esc(p.name)+'"></div>':placeholder(p))+'<div class="cb"><div class="br">'+esc(p.brand)+'</div><div class="nm">'+esc(p.name)+'</div><div class="pr">'+money(p.price)+'</div></div></button>'}
+function render(){
+ document.querySelectorAll(".chip").forEach(e=>e.classList.toggle("on",e.dataset.c===cat));
+ const term=q.toLowerCase(),list=products.filter(x=>(cat==="All"||x.category===cat)&&(!term||(x.name+" "+x.brand+" "+x.category).toLowerCase().includes(term)));
+ $("st").textContent=cat==="All"?"All products":cat;
+ $("grid").innerHTML=list.length?list.map(productCard).join(""):'<p class="empty">No match. Send us a WhatsApp message and we will help find it.</p>';
 }
-$("q").oninput=function(){if(location.hash.indexOf("#/p/")===0||location.hash.indexOf("#/s/")===0)location.hash="#/";route()};
-window.onhashchange=route;
-fetch("/api/products").then(function(r){if(!r.ok)throw new Error("api");return r.json()}).catch(function(){return fetch("products.json").then(function(r){return r.json()})}).then(function(d){P=d;route()}).catch(function(){$("app").textContent="Could not load products."});
+function openProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const imgs=imageList(p),gallery=imgs.length?imgs.map(s=>'<img src="'+esc(s)+'" alt="'+esc(p.name)+'">').join(""):placeholder(p);
+ const msg="Hi MakeHome, I’m interested in "+p.name+" ("+p.brand+") at "+money(p.price)+". Please confirm stock, fit and delivery.";
+ $("sheet").innerHTML='<div class="sheet-top"><button class="btn alt x" id="cl" type="button">Close</button><div class="sl" id="sl">'+gallery+'</div>'+(imgs.length>1?'<div class="ct" id="ct">1 / '+imgs.length+' (swipe for more photos)</div>':'')+'</div><div class="sb"><div class="br">'+esc(p.brand)+' · '+esc(p.category)+'</div><h3>'+esc(p.name)+'</h3><div class="pr">'+money(p.price)+'</div>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<div class="badge">Confirm availability and compatibility before ordering</div><p class="delivery-copy">'+esc(CONFIG.promise)+'</p><a class="btn" target="_blank" rel="noopener" href="'+wa(msg)+'">Enquire on WhatsApp</a><a class="btn alt" target="_blank" rel="noopener" href="'+wa("Hi MakeHome, can you help identify the correct fit for "+p.name+"? I will send a photo.")+'">Not sure it fits? Send a photo</a></div>';
+ const s=$("sl");if(imgs.length>1)s.onscroll=()=>{$("ct").textContent=(Math.round(s.scrollLeft/s.clientWidth)+1)+" / "+imgs.length+" (swipe for more photos)"};
+ $("cl").onclick=close;$("m").classList.add("open");
 }
+function close(){$("m").classList.remove("open")}
+$("loc").textContent="📍 "+CONFIG.radiusKm+" km around "+CONFIG.area;
+$("fa").textContent="Delivery enquiries within "+CONFIG.radiusKm+" km of "+CONFIG.area+".";
+$("dl").textContent=CONFIG.promise;
+$("hw").href=wa("Hi MakeHome, I need help finding a product.");
+$("fw").href=wa("Hi MakeHome, I need help identifying a part. I will send a photo.");
+$("tiles").innerHTML=PROBLEMS.map((x,k)=>'<button class="tile" data-k="'+k+'" type="button"><span>'+x[0]+'</span>'+x[1]+'</button>').join("");
+$("chips").innerHTML=["All",...CATS].map(c=>'<button class="chip" data-c="'+esc(c)+'" type="button">'+esc(c)+'</button>').join("");
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(b){cat=b.dataset.c;render()}};
+$("tiles").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;cat=PROBLEMS[Number(b.dataset.k)][2];render();$("shop").scrollIntoView({behavior:"smooth"})};
+$("q").oninput=e=>{q=e.target.value;render()};
+$("logo").onclick=e=>{e.preventDefault();cat="All";q="";$("q").value="";render();window.scrollTo(0,0)};
+$("grid").onclick=e=>{const c=e.target.closest(".card");if(c)openProduct(c.dataset.id)};
+$("m").onclick=e=>{if(e.target.id==="m")close()};
+document.onkeydown=e=>{if(e.key==="Escape")close()};
+fetch("/api/products").then(r=>{if(!r.ok)throw new Error("API unavailable");return r.json()})
+ .catch(()=>fetch("products.json").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json()}))
+ .then(d=>{products=Array.isArray(d)?d:[];render()})
+ .catch(()=>{$("grid").innerHTML='<p class="empty">Products could not be loaded. Please contact us on WhatsApp.</p>'});
