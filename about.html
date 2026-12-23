@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>About – MakeHome</title><link rel="stylesheet" href="style.css"></head>
-<body data-page="about"><div id="hdr"></div>
-<main id="app" class="doc">
-<h1>About us</h1>
-<p>We supply plumbing, electrical, hardware, sanitaryware and home maintenance products for homes and small projects. Browse the range, then message us on WhatsApp to confirm stock, price and delivery.</p>
-<h2>Why shop with us</h2>
-<ul><li>Trusted brands, clearly priced</li><li>Quick answers on WhatsApp</li><li>Delivery to your area</li></ul>
-<p><a class="wa" data-wa href="#">Chat on WhatsApp</a></p>
-</main><div id="ftr"></div>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><title>About | MakeHome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap"><div class="top"><a class="logo" href="index.html">MakeHome</a><span class="loc" id="loc"></span></div></div></header>
+<main class="wrap doc"><h1>About MakeHome</h1>
+<p>MakeHome is a neighbourhood store for plumbing, electrical, hardware, sanitaryware and home-maintenance products.</p>
+<div class="why"><div><b>Right fit</b><p>Ask us to check size and compatibility before you order.</p></div><div><b>Clear pricing</b><p>Confirm current stock and price directly with our team.</p></div><div><b>Local delivery</b><p>Delivery availability and timing are confirmed on enquiry.</p></div></div>
+<p>Not sure what you need? Send a photo of the old part on WhatsApp and we’ll help identify it.</p>
+<p><a class="btn alt" href="index.html">Back to shop</a></p></main>
+<footer><div class="wrap"><b>MakeHome</b><br><a href="index.html">Home</a> &nbsp; <a href="about.html">About</a> &nbsp; <a href="contact.html">Contact</a></div></footer>
+<script src="config.js"></script><script>document.getElementById("loc").textContent="📍 "+CONFIG.radiusKm+" km around "+CONFIG.area;</script></body></html>
