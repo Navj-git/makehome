@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contact – MakeHome</title><link rel="stylesheet" href="style.css"></head>
-<body data-page="contact"><div id="hdr"></div>
-<main id="app" class="doc">
-<h1>Contact us</h1>
-<p><strong>Address</strong><br><span data-cfg="address"></span></p>
-<p><strong>Opening hours</strong><br><span data-cfg="hours"></span></p>
-<p><strong>Email</strong><br><span data-cfg="email"></span></p>
-<p><a class="wa" data-wa href="#">Message us on WhatsApp</a></p>
-</main><div id="ftr"></div>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><title>Contact | MakeHome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap"><div class="top"><a class="logo" href="index.html">MakeHome</a><span class="loc" id="loc"></span></div></div></header>
+<main class="wrap doc"><h1>Contact us</h1><p>Send us a WhatsApp message or a photo of the product or part you need.</p>
+<p><a class="btn" id="w" target="_blank" rel="noopener" href="#">Chat on WhatsApp</a></p>
+<div class="why"><div><b>Delivery area</b><p id="ar"></p></div><div><b>Timings</b><p id="hrs"></p></div></div>
+<p><a class="btn alt" href="index.html">Back to shop</a></p></main>
+<footer><div class="wrap"><b>MakeHome</b><br><a href="index.html">Home</a> &nbsp; <a href="about.html">About</a> &nbsp; <a href="contact.html">Contact</a></div></footer>
+<script src="config.js"></script><script>
+document.getElementById("loc").textContent="📍 "+CONFIG.radiusKm+" km around "+CONFIG.area;
+document.getElementById("w").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Hi MakeHome, I need help with a product.");
+document.getElementById("hrs").textContent=CONFIG.hours;
+document.getElementById("ar").textContent="Within "+CONFIG.radiusKm+" km of "+CONFIG.area;
+</script></body></html>
