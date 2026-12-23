@@ -1,10 +1,10 @@
-/* SETTINGS: change store details here. Every page picks them up. */
-var CFG={
- logo1:"Make", logo2:"Home",
- wa:"917718806009",          /* WhatsApp: country code + number, no + or spaces */
- cur:"₹",                    /* currency symbol */
- email:"hello@example.com",
- address:"Your shop address, City",
- hours:"Mon–Sat, 9am–7pm"
+// MakeHome settings. Keep customer-facing details accurate.
+const CONFIG = {
+  store: "MakeHome",
+  whatsapp: "917718806009",
+  area: "PIN 400007, Mumbai",
+  radiusKm: 4,
+  promise: "Local delivery. Confirm availability and delivery time on WhatsApp.",
+  currency: "₹",
+  hours: "Please confirm current timings on WhatsApp."
 };
-var CATS=["Plumbing","Electrical","Hardware","Sanitaryware","Home Maintenance"];
