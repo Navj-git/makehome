@@ -3,14 +3,15 @@ const wa=t=>"https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t);
 const $=id=>document.getElementById(id);
 let cat="All",q="",products=[];
 const CATS=["Plumbing","Electrical","Hardware","Sanitaryware","Home Maintenance"];
+const CATEGORY_ICONS={Plumbing:"🚰",Electrical:"💡",Hardware:"🔩",Sanitaryware:"🚽","Home Maintenance":"🧰"};
 const PROBLEMS=[["💧","Leaking tap","Plumbing"],["💡","Switch or socket","Electrical"],["🚽","Toilet or bathroom","Sanitaryware"],["🚪","Door or fitting repair","Hardware"],["🧰","Everyday home repair","Home Maintenance"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function imageList(p){return Array.isArray(p.images)&&p.images.length?p.images:[]}
-function placeholder(p){const icons={Plumbing:"🚰",Electrical:"💡",Hardware:"🔧",Sanitaryware:"🚽","Home Maintenance":"🧰"};return '<div class="ph">'+(icons[p.category]||"⌂")+'</div>'}
+function placeholder(p){return '<div class="ph">'+(CATEGORY_ICONS[p.category]||"📦")+'</div>'}
 function productCard(p){const imgs=imageList(p);return '<button class="card" data-id="'+esc(p.id)+'">'+(imgs.length?'<div class="ph"><img loading="lazy" src="'+esc(imgs[0])+'" alt="'+esc(p.name)+'"></div>':placeholder(p))+'<div class="cb"><div class="br">'+esc(p.brand)+'</div><div class="nm">'+esc(p.name)+'</div><div class="pr">'+money(p.price)+'</div></div></button>'}
 function render(){
  document.querySelectorAll(".chip").forEach(e=>e.classList.toggle("on",e.dataset.c===cat));
- const term=q.toLowerCase(),list=products.filter(x=>(cat==="All"||x.category===cat)&&(!term||(x.name+" "+x.brand+" "+x.category).toLowerCase().includes(term)));
+ const term=q.toLowerCase(),list=products.filter(x=>(cat==="All"||x.category===cat)&&(!term||[x.name,x.brand,x.category,x.description,x.words].join(" ").toLowerCase().includes(term)));
  $("st").textContent=cat==="All"?"All products":cat;
  $("grid").innerHTML=list.length?list.map(productCard).join(""):'<p class="empty">No match. Send us a WhatsApp message and we will help find it.</p>';
 }
@@ -28,10 +29,10 @@ $("fa").textContent="Delivery enquiries within "+CONFIG.radiusKm+" km of "+CONFI
 $("dl").textContent=CONFIG.promise;
 $("hw").href=wa("Hi MakeHome, I need help finding a product.");
 $("fw").href=wa("Hi MakeHome, I need help identifying a part. I will send a photo.");
-$("tiles").innerHTML=PROBLEMS.map((x,k)=>'<button class="tile" data-k="'+k+'" type="button"><span>'+x[0]+'</span>'+x[1]+'</button>').join("");
+$("tiles").innerHTML='<div class="category-tiles">'+CATS.map(c=>'<button class="tile category-tile" data-cat="'+esc(c)+'" type="button"><span>'+CATEGORY_ICONS[c]+'</span>'+esc(c)+'</button>').join("")+'</div><h3 class="problem-heading">Shop by problem</h3>'+PROBLEMS.map((x,k)=>'<button class="tile problem-tile" data-k="'+k+'" type="button"><span>'+x[0]+'</span>'+x[1]+'</button>').join("");
 $("chips").innerHTML=["All",...CATS].map(c=>'<button class="chip" data-c="'+esc(c)+'" type="button">'+esc(c)+'</button>').join("");
 $("chips").onclick=e=>{const b=e.target.closest(".chip");if(b){cat=b.dataset.c;render()}};
-$("tiles").onclick=e=>{const b=e.target.closest(".tile");if(!b)return;cat=PROBLEMS[Number(b.dataset.k)][2];render();$("shop").scrollIntoView({behavior:"smooth"})};
+$("tiles").onclick=e=>{const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;render();$("shop").scrollIntoView({behavior:"smooth"});return}const b=e.target.closest("[data-k]");if(!b)return;cat=PROBLEMS[Number(b.dataset.k)][2];render();$("shop").scrollIntoView({behavior:"smooth"})};
 $("q").oninput=e=>{q=e.target.value;render()};
 $("logo").onclick=e=>{e.preventDefault();cat="All";q="";$("q").value="";render();window.scrollTo(0,0)};
 $("grid").onclick=e=>{const c=e.target.closest(".card");if(c)openProduct(c.dataset.id)};
