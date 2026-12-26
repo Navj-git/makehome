@@ -182,3 +182,55 @@ footer{background:#F7F8F9;border-color:#E8EDF1;color:#788590}
  .home-hero-simple .hero-actions{gap:8px}
  .home-hero-simple .primary-cta,.home-hero-simple .secondary-cta{padding:10px 12px;font-size:13px}
 }
+
+
+/* Final MakeHome palette: navy, warm ivory and terracotta */
+:root{
+ --g:#D68A55;
+ --gd:#24364B;
+ --gl:#F5F1EA;
+ --ink:#293746;
+ --mu:#77818B;
+ --line:#EAE4DB;
+ color-scheme:light;
+}
+html,body{background:#FBF9F5;color:#293746}
+header{background:rgba(255,255,255,.98);color:#293746;border-bottom:1px solid #EAE4DB;box-shadow:0 2px 14px rgba(36,54,75,.045)}
+.logo{color:#24364B}.logo b{color:#D68A55}
+#loc{background:#F5F1EA;color:#40536A}
+#q{background:#FAF8F4;border:1px solid #E8E1D7;color:#293746}
+#q::placeholder{color:#89919A}
+nav a{color:#75808A}nav a.on{color:#24364B;border-color:#D68A55}
+.home-hero,.home-hero-simple{background:#F5F1EA}
+.hero-copy h1,.doc h1{color:#24364B}
+.hero-copy h1 em{color:#C77943}
+.eyebrow,.help-kicker{color:#B96F40}
+.primary-cta{background:#24364B;color:#fff}
+.primary-cta:hover{background:#18283A}
+.secondary-cta{background:#fff;color:#24364B;border:1px solid #E4D9CB}
+.art-circle{background:#EAD8C8}
+.art-center{color:#24364B;border-color:#EEE5DA;box-shadow:0 14px 34px rgba(36,54,75,.09)}
+.art-center strong,.art-card b{color:#C77943}
+.art-card{color:#40536A;border-color:#EAE2D8;box-shadow:0 7px 20px rgba(36,54,75,.07)}
+.help-strip{background:#fff;border-color:#EAE4DB}
+.help-strip strong{color:#293746}.help-strip a{color:#B96F40}
+.cat{background:#fff;border-color:#E5D9CC;color:#536174}
+.cat:hover{background:#F5F1EA}
+.cat.on{background:#24364B;border-color:#24364B;color:#fff}
+.card{background:#fff;border-color:#EAE4DB}
+.card img{background:#F5F1EA}
+.br,.section-subtitle{color:#7C858D}
+.nm{color:#293746}.pr{color:#B96F40}
+.ws,.wa{background:#F7EDE4;color:#9B572F}
+.ws:hover{background:#F0DFD1}
+.delivery-note{color:#77818B}
+.live-dot{background:#D68A55}
+.empty-state{border-color:#E5D9CC;color:#77818B}
+.empty-state strong{color:#24364B}.empty-state a,.back{color:#B96F40}
+.specs{border-color:#EAE4DB}.specs h2{color:#24364B}
+.specs div{border-color:#F0EBE4}.specs span{color:#77818B}
+footer{background:#F7F4EE;border-color:#EAE4DB;color:#7C858D}
+:focus-visible{outline:3px solid #E7B18D;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .primary-cta,.secondary-cta,.cat,.ws,.wa{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+}
