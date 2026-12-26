@@ -168,3 +168,17 @@ nav a{color:#75818B}nav a.on{color:#315D7B;border-color:#83AFCB}
 .empty-state strong{color:#315F80}.empty-state a{color:#477FA8}
 footer{background:#F7F8F9;border-color:#E8EDF1;color:#788590}
 :focus-visible{outline:3px solid #A9C8DF;outline-offset:3px}
+
+
+/* Minimal homepage: explain the store at a glance */
+.home-hero-simple{display:block;min-height:0;padding:25px 28px;margin-bottom:18px;border-radius:16px;background:#EEF4F8}
+.home-hero-simple .hero-copy{max-width:none}
+.home-hero-simple .hero-copy h1{font-size:clamp(25px,4vw,38px);line-height:1.12;letter-spacing:-.8px;margin:0}
+.home-hero-simple .hero-actions{margin-top:16px}
+.home-hero-simple .secondary-cta{background:transparent}
+@media(max-width:680px){
+ .home-hero-simple{padding:22px 18px}
+ .home-hero-simple .hero-copy h1{font-size:27px}
+ .home-hero-simple .hero-actions{gap:8px}
+ .home-hero-simple .primary-cta,.home-hero-simple .secondary-cta{padding:10px 12px;font-size:13px}
+}
