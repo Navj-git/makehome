@@ -121,3 +121,50 @@ footer{background:#F7F9F6;border-color:#E8EDE8;color:#78857D}
 @media(prefers-reduced-motion:no-preference){
  .primary-cta,.secondary-cta,.cat,.ws{transition:background .18s ease,border-color .18s ease,transform .18s ease}
 }
+
+
+/* Blue + warm ivory palette: no green */
+:root{
+ --g:#477FA8;
+ --gd:#234B68;
+ --gl:#F1F6FA;
+ --ink:#263746;
+ --mu:#73818D;
+ --line:#E5EAF0;
+ color-scheme:light;
+}
+html,body{background:#FCFCFB;color:#263746}
+header{background:rgba(255,255,255,.98);border-bottom:1px solid #E8ECF0;box-shadow:0 2px 14px rgba(35,65,90,.035)}
+.logo{color:#234B68}.logo b{color:#6B9FC4}
+#loc{background:#EEF4F8;color:#315D7B}
+#q{background:#F7F9FB;border:1px solid #E5EAF0;color:#263746}
+#q::placeholder{color:#8995A0}
+nav a{color:#75818B}nav a.on{color:#315D7B;border-color:#83AFCB}
+.home-hero{background:linear-gradient(115deg,#F7F8F8 0%,#EEF4F8 58%,#EAF1F7 100%)}
+.hero-copy h1{color:#234B68}.hero-copy h1 em{color:#568BB2}
+.eyebrow,.help-kicker{color:#5683A3}
+.primary-cta{background:#315F80;color:#fff}
+.primary-cta:hover{background:#234B68}
+.secondary-cta{background:#fff;color:#315F80;border-color:#DCE6ED}
+.art-circle{background:#DCE9F2}
+.art-center{color:#315F80;border-color:#E5ECF2;box-shadow:0 14px 34px rgba(45,76,102,.09)}
+.art-center strong{color:#6B9FC4}
+.art-card{color:#365A75;border-color:#E5ECF2;box-shadow:0 7px 20px rgba(45,76,102,.07)}
+.art-card b{color:#6B9FC4}
+.help-strip{background:#FFFFFF;border-color:#E7ECF0}
+.help-strip strong{color:#354554}.help-strip a{color:#477FA8}
+.cat{background:#fff;border-color:#E0E7ED;color:#536D80}
+.cat:hover{background:#F1F6FA}
+.cat.on{background:#315F80;border-color:#315F80;color:#fff}
+.card{background:#fff;border-color:#E8EDF1}
+.card img{background:#F4F6F8}
+.br,.section-subtitle{color:#788590}
+.nm{color:#2C3B49}.pr{color:#315F80}
+.ws{background:#EAF2F8;color:#315F80}
+.ws:hover{background:#DCEAF4}
+.delivery-note{color:#73818D}
+.live-dot{background:#6C9FC4}
+.empty-state{border-color:#DCE5EC;color:#73818D}
+.empty-state strong{color:#315F80}.empty-state a{color:#477FA8}
+footer{background:#F7F8F9;border-color:#E8EDF1;color:#788590}
+:focus-visible{outline:3px solid #A9C8DF;outline-offset:3px}
