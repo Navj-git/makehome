@@ -234,3 +234,52 @@ footer{background:#F7F4EE;border-color:#EAE4DB;color:#7C858D}
 @media(prefers-reduced-motion:no-preference){
  .primary-cta,.secondary-cta,.cat,.ws,.wa{transition:background .18s ease,border-color .18s ease,transform .18s ease}
 }
+
+
+/* Final MakeHome palette: graphite + cool steel */
+:root{
+ --g:#2C4C66;
+ --gd:#212121;
+ --gl:#F4F5F7;
+ --ink:#212121;
+ --mu:#616161;
+ --line:#E0E3E7;
+ color-scheme:light;
+}
+html,body{background:#FFFFFF;color:#212121}
+header{background:rgba(255,255,255,.98);color:#212121;border-bottom:1px solid #E0E3E7;box-shadow:0 2px 14px rgba(33,33,33,.035)}
+.logo{color:#212121}.logo b{color:#2C4C66}
+#loc{background:#F4F5F7;color:#2C4C66}
+#q{background:#F4F5F7;border:1px solid #E0E3E7;color:#212121}
+#q::placeholder{color:#777F87}
+nav a{color:#616161}nav a.on{color:#2C4C66;border-color:#2C4C66}
+.home-hero,.home-hero-simple{background:#F4F5F7}
+.hero-copy h1,.doc h1{color:#212121}
+.hero-copy h1 em{color:#2C4C66}
+.eyebrow,.help-kicker{color:#2C4C66}
+.primary-cta{background:#2C4C66;color:#FFFFFF}
+.primary-cta:hover{background:#213B50}
+.secondary-cta{background:#FFFFFF;color:#2C4C66;border:1px solid #E0E3E7}
+.art-circle{background:#E3E7EB}
+.art-center{color:#212121;border-color:#E0E3E7;box-shadow:0 14px 34px rgba(33,33,33,.07)}
+.art-center strong,.art-card b{color:#2C4C66}
+.art-card{color:#394B59;border-color:#E0E3E7;box-shadow:0 7px 20px rgba(33,33,33,.055)}
+.help-strip{background:#FFFFFF;border-color:#E0E3E7}
+.help-strip strong{color:#212121}.help-strip a{color:#2C4C66}
+.cat{background:#FFFFFF;border-color:#D8DEE4;color:#4B5964}
+.cat:hover{background:#F4F5F7}
+.cat.on{background:#2C4C66;border-color:#2C4C66;color:#FFFFFF}
+.card{background:#FFFFFF;border-color:#E0E3E7}
+.card img{background:#F4F5F7}
+.br,.section-subtitle{color:#616161}
+.nm{color:#212121}.pr{color:#2C4C66}
+.ws,.wa{background:#2C4C66;color:#FFFFFF}
+.ws:hover,.wa:hover{background:#213B50}
+.delivery-note{color:#616161}
+.live-dot{background:#2C4C66}
+.empty-state{border-color:#D8DEE4;color:#616161}
+.empty-state strong{color:#212121}.empty-state a,.back{color:#2C4C66}
+.specs{border-color:#E0E3E7}.specs h2{color:#212121}
+.specs div{border-color:#E9ECEF}.specs span{color:#616161}
+footer{background:#F4F5F7;border-color:#E0E3E7;color:#616161}
+:focus-visible{outline:3px solid #9BB0C1;outline-offset:3px}
