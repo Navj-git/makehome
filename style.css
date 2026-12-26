@@ -332,3 +332,9 @@ nav a{color:#526472}nav a.on{color:#1E2C38;border-color:#2A948D}
 .specs div{border-color:#E5EBEC}.specs span{color:#526472}
 footer{background:#E8EEEE;border-color:#D5DFE2;color:#526472}
 :focus-visible{outline:3px solid #8ACBC5;outline-offset:3px}
+
+
+/* Product cards: carry the architectural slate + teal surface palette */
+.card{background:#F7FAFA;border-color:#D5DFE2}
+.card img{background:#E8EEEE}
+.card .ci{background:#F7FAFA}
