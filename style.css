@@ -283,3 +283,52 @@ nav a{color:#616161}nav a.on{color:#2C4C66;border-color:#2C4C66}
 .specs div{border-color:#E9ECEF}.specs span{color:#616161}
 footer{background:#F4F5F7;border-color:#E0E3E7;color:#616161}
 :focus-visible{outline:3px solid #9BB0C1;outline-offset:3px}
+
+
+/* Alternate palette preview: architectural slate + teal + stone */
+:root{
+ --g:#2A948D;
+ --gd:#1E2C38;
+ --gl:#EFF3F3;
+ --ink:#1E2C38;
+ --mu:#526472;
+ --line:#D5DFE2;
+ color-scheme:light;
+}
+html,body{background:#EFF3F3;color:#1E2C38}
+header{background:rgba(255,255,255,.98);color:#1E2C38;border-bottom:1px solid #D5DFE2;box-shadow:0 2px 14px rgba(30,44,56,.035)}
+.logo{color:#1E2C38}.logo b{color:#2A948D}
+#loc{background:#EFF3F3;color:#31515D}
+#q{background:#F7FAFA;border:1px solid #D5DFE2;color:#1E2C38}
+#q::placeholder{color:#82919A}
+nav a{color:#526472}nav a.on{color:#1E2C38;border-color:#2A948D}
+.home-hero,.home-hero-simple{background:#EFF3F3}
+.hero-copy h1,.doc h1{color:#1E2C38}
+.hero-copy h1 em{color:#2A948D}
+.eyebrow,.help-kicker{color:#2A817C}
+.primary-cta{background:#2A948D;color:#FFFFFF}
+.primary-cta:hover{background:#237D77}
+.secondary-cta{background:#FFFFFF;color:#1E625F;border:1px solid #D5DFE2}
+.art-circle{background:#DCE9E9}
+.art-center{color:#1E2C38;border-color:#D5DFE2;box-shadow:0 14px 34px rgba(30,44,56,.07)}
+.art-center strong,.art-card b{color:#2A948D}
+.art-card{color:#36515D;border-color:#D5DFE2;box-shadow:0 7px 20px rgba(30,44,56,.05)}
+.help-strip{background:#FFFFFF;border-color:#D5DFE2}
+.help-strip strong{color:#1E2C38}.help-strip a{color:#2A817C}
+.cat{background:#FFFFFF;border-color:#D5DFE2;color:#526472}
+.cat:hover{background:#EFF3F3}
+.cat.on{background:#2A948D;border-color:#2A948D;color:#FFFFFF}
+.card{background:#FFFFFF;border-color:#D5DFE2}
+.card img{background:#EFF3F3}
+.br,.section-subtitle{color:#526472}
+.nm{color:#1E2C38}.pr{color:#237D77}
+.ws,.wa{background:#2A948D;color:#FFFFFF}
+.ws:hover,.wa:hover{background:#237D77}
+.delivery-note{color:#526472}
+.live-dot{background:#2A948D}
+.empty-state{border-color:#D5DFE2;color:#526472}
+.empty-state strong{color:#1E2C38}.empty-state a,.back{color:#237D77}
+.specs{border-color:#D5DFE2}.specs h2{color:#1E2C38}
+.specs div{border-color:#E5EBEC}.specs span{color:#526472}
+footer{background:#E8EEEE;border-color:#D5DFE2;color:#526472}
+:focus-visible{outline:3px solid #8ACBC5;outline-offset:3px}
