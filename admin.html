@@ -26,7 +26,16 @@ button.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}button.d{bac
  <label>Name</label><input id="n">
  <label>Brand</label><input id="b">
  <label>Category</label><select id="c"><option>Plumbing</option><option>Electrical</option><option>Hardware</option><option>Sanitaryware</option><option>Home Maintenance</option></select>
- <label>Price</label><input id="pr" type="number" min="0">
+ <label>Base price (used when there are no options)</label><input id="pr" type="number" min="0">
+ <section style="padding:12px;background:#f6faf8;border:1px solid #dce9e1;margin-top:12px">
+  <label style="font-size:15px"><input id="hasVariants" type="checkbox" style="width:auto"> This product has different sizes / options</label>
+  <div id="variantEditor" hidden>
+   <label>Option type</label><select id="variantUnit"><option>Size</option><option>Length</option><option>Capacity</option><option>Pack quantity</option><option>Model</option><option>Colour</option><option>Other</option></select>
+   <div id="variantRows"></div>
+   <div class="row"><button type="button" class="s" id="addVariant">+ Add option</button></div>
+   <small>Enter each option and its selling price. Example: 100 ml — ₹45, 200 ml — ₹80.</small>
+  </div>
+ </section>
  <label>Description</label><textarea id="d" rows="3"></textarea>
  <label>Product type (e.g. self-priming pump, tile adhesive)</label><input id="type" maxlength="120">
  <label>Warranty (e.g. 1 year, 6 months, No warranty)</label><input id="warranty" maxlength="80">
@@ -60,9 +69,14 @@ function init(){
 function parseSpecs(v){var o={};v.split(/\\r?\\n/).forEach(function(line){var i=line.indexOf(":");if(i>0){var k=line.slice(0,i).trim(),val=line.slice(i+1).trim();if(k&&val)o[k]=val}});return o}
 function specsText(o){return Object.keys(o||{}).map(function(k){return k+": "+o[k]}).join("\\n")}
 function render(){$("cnt").textContent=P.length;
- $("list").innerHTML=P.map(function(p,i){return '<div class="it"><span>'+e(p.name)+' <small>· '+e(p.brand)+' · '+e(p.category)+'</small></span><span><button class="s" data-e="'+i+'">Edit</button> <button class="d" data-x="'+i+'">Delete</button></span></div>'}).join("")||"No products yet."}
+ $("list").innerHTML=P.map(function(p,i){return '<div class="it"><span>'+e(p.name)+' <small>· '+e(p.brand)+' · '+e(p.category)+(p.variants&&p.variants.length?' · '+p.variants.length+' options':'')+'</small></span><span><button class="s" data-e="'+i+'">Edit</button> <button class="d" data-x="'+i+'">Delete</button></span></div>'}).join("")||"No products yet."}
+function addVariantRow(label,price){var box=document.createElement("div");box.className="variant-row";box.style.cssText="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:8px 0";box.innerHTML='<input class="v-label" placeholder="e.g. 100 ml or 1 ft" value="'+e(label||"")+'"><input class="v-price" type="number" min="0" placeholder="Price" value="'+(price==null?"":e(price))+'"><button type="button" class="d v-remove">×</button>';box.querySelector(".v-remove").onclick=function(){box.remove()};$("variantRows").appendChild(box)}
+function getVariants(){return Array.prototype.slice.call($("variantRows").querySelectorAll(".variant-row")).map(function(r){return {label:r.querySelector(".v-label").value.trim(),price:Number(r.querySelector(".v-price").value)}}).filter(function(v){return v.label&&Number.isFinite(v.price)&&v.price>=0})}
+$("hasVariants").onchange=function(){$("variantEditor").hidden=!this.checked;if(this.checked&&!$("variantRows").children.length)addVariantRow("","")};
+$("addVariant").onclick=function(){addVariantRow("","")};
+function setVariants(v){$("variantRows").innerHTML="";(v||[]).forEach(function(x){addVariantRow(x.label,x.price)});$("hasVariants").checked=!!(v&&v.length);$("variantEditor").hidden=!$("hasVariants").checked}
 function thumbs(){$("th").innerHTML=im.map(function(s,i){return '<div><img src="'+e(s)+'" alt=""><b data-r="'+i+'">×</b></div>'}).join("")}
-function clr(){cur=null;im=[];["n","b","pr","d","type","warranty","specs"].forEach(function(i){$(i).value=""});$("delivery").checked=true;$("f").value="";$("ft").textContent="Add product";thumbs()}
+function clr(){cur=null;im=[];["n","b","pr","d","type","warranty","specs"].forEach(function(i){$(i).value=""});$("delivery").checked=true;$("f").value="";$("ft").textContent="Add product";setVariants([]);$("variantUnit").value="Size";thumbs()}
 $("f").onchange=function(){
  var files=Array.prototype.slice.call(this.files||[]);
  if(im.length+files.length>5){msg("Maximum 5 photos per product.");this.value="";return}
@@ -74,11 +88,14 @@ $("f").onchange=function(){
  });this.value=""
 };
 $("save").onclick=function(){var n=$("n").value.trim();if(!n){msg("Enter a product name.");return}
- var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:Number($("pr").value)||0,description:$("d").value.trim(),product_type:$("type").value.trim(),warranty:$("warranty").value.trim(),delivery_available:$("delivery").checked,specs:parseSpecs($("specs").value),images:im.slice()};
+ var variants=$("hasVariants").checked?getVariants():[];
+ if($("hasVariants").checked&&(variants.length<1||variants.length!==$("variantRows").children.length)){msg("Add a valid label and price for every option.");return}
+ var basePrice=variants.length?variants[0].price:(Number($("pr").value)||0);
+ var p={id:cur!==null?P[cur].id:Date.now().toString(36),name:n,brand:$("b").value.trim(),category:$("c").value,price:basePrice,variant_unit:$("variantUnit").value,variants:variants,description:$("d").value.trim(),product_type:$("type").value.trim(),warranty:$("warranty").value.trim(),delivery_available:$("delivery").checked,specs:parseSpecs($("specs").value),images:im.slice()};
  if(cur!==null)P[cur]=p;else P.push(p);keep();render();clr();msg("Saved locally. Tap Publish catalogue to make it live.")};
 $("clr").onclick=clr;
 document.addEventListener("click",function(t){var d=t.target.dataset;
- if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;$("type").value=p.product_type||"";$("warranty").value=p.warranty||"";$("delivery").checked=p.delivery_available!==false;$("specs").value=specsText(p.specs);im=(p.images||[]).slice(0,5);$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
+ if(d.e!==undefined){cur=+d.e;var p=P[cur];$("n").value=p.name;$("b").value=p.brand;$("c").value=p.category;$("pr").value=p.price;$("d").value=p.description;$("type").value=p.product_type||"";$("warranty").value=p.warranty||"";$("delivery").checked=p.delivery_available!==false;$("specs").value=specsText(p.specs);$("variantUnit").value=p.variant_unit||"Size";setVariants(p.variants||[]);im=(p.images||[]).slice(0,5);$("ft").textContent="Edit product";thumbs();window.scrollTo(0,0)}
  if(d.x!==undefined&&confirm("Delete this product?")){P.splice(+d.x,1);keep();render();clr();msg("Deleted from draft. Publish to update the live catalogue.")}
  if(d.r!==undefined){im.splice(+d.r,1);thumbs()}
 });
