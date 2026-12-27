@@ -7,7 +7,7 @@ function clean(value, max = 5000) {
 }
 async function readProducts(db) {
   const { results: rows } = await db.prepare(
-    "SELECT id, name, brand, category, price, description, product_type, warranty, delivery_available, specs_json FROM products ORDER BY rowid"
+    "SELECT id, name, brand, category, price, description, product_type, warranty, delivery_available, specs_json, variants_json, variant_unit FROM products ORDER BY rowid"
   ).all();
   if (!rows.length) return [];
   const { results: pics } = await db.prepare(
@@ -18,7 +18,7 @@ async function readProducts(db) {
     if (!byId.has(pic.product_id)) byId.set(pic.product_id, []);
     byId.get(pic.product_id).push(pic.data_url);
   }
-  return rows.map(p => ({ ...p, price: Number(p.price), delivery_available: p.delivery_available !== 0, specs: (() => { try { return JSON.parse(p.specs_json || "{}"); } catch { return {}; } })(), images: byId.get(p.id) || [] }));
+  return rows.map(p => ({ ...p, price: Number(p.price), delivery_available: p.delivery_available !== 0, specs: (() => { try { return JSON.parse(p.specs_json || "{}"); } catch { return {}; } })(), variants: (() => { try { return JSON.parse(p.variants_json || "[]"); } catch { return []; } })(), images: byId.get(p.id) || [] }));
 }
 export default {
   async fetch(request, env) {
@@ -57,7 +57,7 @@ export default {
         products.push({
           id, name, brand: clean(item.brand, 120), category: clean(item.category, 80),
           price: Number.isFinite(Number(item.price)) && Number(item.price) >= 0 ? Number(item.price) : 0,
-          description: clean(item.description, 3000), product_type: clean(item.product_type, 120), warranty: clean(item.warranty, 80), delivery_available: item.delivery_available !== false, specs: item.specs && typeof item.specs === "object" && !Array.isArray(item.specs) ? Object.fromEntries(Object.entries(item.specs).slice(0, 20).map(([k,v]) => [clean(k,60), clean(v,160)]).filter(([k,v]) => k && v)) : {}, images
+          description: clean(item.description, 3000), product_type: clean(item.product_type, 120), warranty: clean(item.warranty, 80), delivery_available: item.delivery_available !== false, specs: item.specs && typeof item.specs === "object" && !Array.isArray(item.specs) ? Object.fromEntries(Object.entries(item.specs).slice(0, 20).map(([k,v]) => [clean(k,60), clean(v,160)]).filter(([k,v]) => k && v)) : {}, variant_unit: clean(item.variant_unit, 40) || "Size", variants: Array.isArray(item.variants) ? item.variants.slice(0, 30).map(v => ({ label: clean(v.label, 80), price: Number.isFinite(Number(v.price)) && Number(v.price) >= 0 ? Number(v.price) : 0 })).filter(v => v.label) : [], images
         });
       }
       const statements = [
@@ -66,8 +66,8 @@ export default {
       ];
       for (const p of products) {
         statements.push(env.DB.prepare(
-          "INSERT INTO products (id, name, brand, category, price, description, product_type, warranty, delivery_available, specs_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-        ).bind(p.id, p.name, p.brand, p.category, p.price, p.description, p.product_type, p.warranty, p.delivery_available ? 1 : 0, JSON.stringify(p.specs)));
+          "INSERT INTO products (id, name, brand, category, price, description, product_type, warranty, delivery_available, specs_json, variants_json, variant_unit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        ).bind(p.id, p.name, p.brand, p.category, p.price, p.description, p.product_type, p.warranty, p.delivery_available ? 1 : 0, JSON.stringify(p.specs), JSON.stringify(p.variants), p.variant_unit));
         p.images.forEach((img, i) => statements.push(env.DB.prepare(
           "INSERT INTO product_images (product_id, position, data_url) VALUES (?, ?, ?)"
         ).bind(p.id, i, img)));
