@@ -1,0 +1,2 @@
+ALTER TABLE products ADD COLUMN variants_json TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE products ADD COLUMN variant_unit TEXT NOT NULL DEFAULT 'Size';
