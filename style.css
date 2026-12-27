@@ -338,3 +338,11 @@ footer{background:#E8EEEE;border-color:#D5DFE2;color:#526472}
 .card{background:#F7FAFA;border-color:#D5DFE2}
 .card img{background:#E8EEEE}
 .card .ci{background:#F7FAFA}
+
+/* Product option selector and order quantity */
+.variant-picker{margin:16px 0 10px}
+.variant-picker label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#526472}
+.variant-options{display:flex;flex-wrap:wrap;gap:8px}
+.variant-option{background:#fff;color:#526472;border:1px solid #D5DFE2;border-radius:9px;padding:9px 13px;font:600 14px system-ui;cursor:pointer}
+.variant-option.selected{background:#2A948D;border-color:#2A948D;color:#fff}
+.variant-option:focus-visible{outline:3px solid #8ACBC5;outline-offset:2px}
