@@ -9,7 +9,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: makehome-production
@@ -47,3 +47,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # Record the exact source commit only after Cloudflare deploy succeeds.
+      - name: Create immutable production backup tag
+        run: |
+          TAG="production-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "Successful MakeHome production deployment"
+          git push origin "refs/tags/$TAG"
+
